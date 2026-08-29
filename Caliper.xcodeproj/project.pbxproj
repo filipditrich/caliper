@@ -1,0 +1,302 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A11000000000000000000001 /* CaliperApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000001 /* CaliperApp.swift */; };
+		A11000000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000002 /* ContentView.swift */; };
+		A11000000000000000000003 /* HealthSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000003 /* HealthSync.swift */; };
+		A11000000000000000000004 /* BodyExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000004 /* BodyExport.swift */; };
+		A11000000000000000000006 /* HealthKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A12000000000000000000006 /* HealthKit.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A12000000000000000000001 /* CaliperApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaliperApp.swift; sourceTree = "<group>"; };
+		A12000000000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A12000000000000000000003 /* HealthSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthSync.swift; sourceTree = "<group>"; };
+		A12000000000000000000004 /* BodyExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyExport.swift; sourceTree = "<group>"; };
+		A12000000000000000000005 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A12000000000000000000006 /* HealthKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = HealthKit.framework; path = System/Library/Frameworks/HealthKit.framework; sourceTree = SDKROOT; };
+		A12000000000000000000007 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A12000000000000000000008 /* Caliper.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Caliper.entitlements; sourceTree = "<group>"; };
+		A12000000000000000000009 /* Caliper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Caliper.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A13000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A11000000000000000000006 /* HealthKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A14000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				A14000000000000000000002 /* Caliper */,
+				A14000000000000000000003 /* Products */,
+				A14000000000000000000006 /* Frameworks */,
+			);
+			sourceTree = "<group>";
+		};
+		A14000000000000000000002 /* Caliper */ = {
+			isa = PBXGroup;
+			children = (
+				A12000000000000000000001 /* CaliperApp.swift */,
+				A12000000000000000000002 /* ContentView.swift */,
+				A14000000000000000000004 /* Health */,
+				A14000000000000000000005 /* Export */,
+				A12000000000000000000005 /* Assets.xcassets */,
+				A12000000000000000000007 /* Info.plist */,
+				A12000000000000000000008 /* Caliper.entitlements */,
+			);
+			path = Caliper;
+			sourceTree = "<group>";
+		};
+		A14000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A12000000000000000000009 /* Caliper.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A14000000000000000000004 /* Health */ = {
+			isa = PBXGroup;
+			children = (
+				A12000000000000000000003 /* HealthSync.swift */,
+			);
+			path = Health;
+			sourceTree = "<group>";
+		};
+		A14000000000000000000005 /* Export */ = {
+			isa = PBXGroup;
+			children = (
+				A12000000000000000000004 /* BodyExport.swift */,
+			);
+			path = Export;
+			sourceTree = "<group>";
+		};
+		A14000000000000000000006 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				A12000000000000000000006 /* HealthKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A15000000000000000000001 /* Caliper */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A17000000000000000000003 /* Build configuration list for PBXNativeTarget "Caliper" */;
+			buildPhases = (
+				A16000000000000000000001 /* Sources */,
+				A13000000000000000000001 /* Frameworks */,
+				A16000000000000000000002 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Caliper;
+			productName = Caliper;
+			productReference = A12000000000000000000009 /* Caliper.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A15000000000000000000002 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					A15000000000000000000001 = {
+						CreatedOnToolsVersion = 26.0;
+					};
+				};
+			};
+			buildConfigurationList = A17000000000000000000001 /* Build configuration list for PBXProject "Caliper" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A14000000000000000000001;
+			productRefGroup = A14000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A15000000000000000000001 /* Caliper */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A16000000000000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A16000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A11000000000000000000001 /* CaliperApp.swift in Sources */,
+				A11000000000000000000002 /* ContentView.swift in Sources */,
+				A11000000000000000000003 /* HealthSync.swift in Sources */,
+				A11000000000000000000004 /* BodyExport.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A18000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A18000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A18000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = Caliper/Caliper.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 283AK7W6LH;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Caliper/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Caliper;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = me.ditrich.caliper;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A18000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = Caliper/Caliper.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 283AK7W6LH;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Caliper/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Caliper;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = me.ditrich.caliper;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A17000000000000000000001 /* Build configuration list for PBXProject "Caliper" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A18000000000000000000001 /* Debug */,
+				A18000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A17000000000000000000003 /* Build configuration list for PBXNativeTarget "Caliper" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A18000000000000000000003 /* Debug */,
+				A18000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A15000000000000000000002 /* Project object */;
+}
