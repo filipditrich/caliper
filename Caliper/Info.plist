@@ -7,7 +7,19 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Caliper exports your scale readings so you can use them on your Mac.</string>
+	<string>Caliper exports your scale readings and logged food (calories, protein, carbs, fat) so you can use them on your Mac.</string>
+	<key>NSUbiquitousContainers</key>
+	<dict>
+		<key>iCloud.me.ditrich.caliper</key>
+		<dict>
+			<key>NSUbiquitousContainerIsDocumentScopePublic</key>
+			<true/>
+			<key>NSUbiquitousContainerName</key>
+			<string>Caliper</string>
+			<key>NSUbiquitousContainerSupportedFolderLevels</key>
+			<string>None</string>
+		</dict>
+	</dict>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>UILaunchScreen</key>

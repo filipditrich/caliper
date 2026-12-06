@@ -22,31 +22,27 @@ stays a non-AI publication route.
 
 ## What is shipping now
 
-The iOS app reads scale samples from Apple Health and writes one JSON file you can get onto a Mac.
-Xiaomi Home writes weight, body fat, and lean mass into Health; Caliper samples those types and
-telemeters a 30-day dump home. The Mac coach in [`../fitness`](../fitness) is what reads it.
+The iOS app reads Apple Health and writes two JSON files into its iCloud Drive folder, which syncs
+to the Mac. Xiaomi Home writes weight, body fat, and lean mass; Cal AI writes logged food. Caliper
+observes those types in the background and re-exports on every new sample. The Mac coach in
+[`../fitness`](../fitness) pulls them with `scripts/caliper-pull.sh`.
 
 ```text
-Xiaomi scale
-    │
-    ▼
-Xiaomi Home → Apple Health
-                   │
-                   ▼
-         Caliper observer (iPhone)
-                   │
-                   ▼
-         Documents/caliper-body.json
-                   │
-                   ▼  Share / Finder  (iCloud after $99 seat)
-              fitness/athlete/
+Xiaomi scale ─► Xiaomi Home ─┐
+                             ├─► Apple Health ─► Caliper observers (iPhone, background)
+Cal AI (food photos) ────────┘                         │
+                                                       ▼
+                         Documents/caliper-body.json, caliper-intake.json
+                                                       │  mirrored
+                                                       ▼
+                  iCloud Drive/Caliper  (~/Library/Mobile Documents/iCloud~me~ditrich~caliper/Documents)
+                                                       │
+                                                       ▼
+                                   fitness/scripts/caliper-pull.sh → fitness/athlete/
 ```
 
 Apple encrypts HealthKit while the phone is locked. The app can wake on a new sample; the
 read/export waits for the next unlock.
-
-Phase 1 extends this app into an automatic HealthKit sync bridge, including Workout records. It
-does not become the full on-phone assistant.
 
 ## Phase 1
 
@@ -68,10 +64,10 @@ Read [docs/README.md](./docs/README.md) for the document map, then [Phase 1](./d
 
 ## What it exports today
 
-Last 30 days of **Body Mass**, **Body Fat Percentage**, and **Lean Body Mass**. Nothing else — no
-workouts, HR, or steps.
+Last 30 days. `schema_version` 1 for both files.
 
-`schema_version` 1. Mass in kg. Body fat is HealthKit’s 0–1 ratio (multiply by 100 for percent).
+`caliper-body.json`: **Body Mass**, **Body Fat Percentage**, **Lean Body Mass**. Mass in kg. Body
+fat is HealthKit's 0–1 ratio.
 
 ```json
 {
@@ -86,20 +82,36 @@ workouts, HR, or steps.
 }
 ```
 
+`caliper-intake.json`: **Dietary Energy**, **Protein**, **Carbohydrates**, **Total Fat**. `days` are
+Europe/Prague totals from HealthKit statistics (de-duplicated by Health source priority); a day
+with nothing logged is absent. `entries` are the raw samples, for context only.
+
+```json
+{
+  "schema_version": 1,
+  "exported_at": "2026-12-05T18:02:11Z",
+  "source": "caliper",
+  "time_zone": "Europe/Prague",
+  "days": [{"date": "2026-12-05", "energy_kcal": 1840, "protein_g": 132, "carbs_g": 190, "fat_g": 61}],
+  "entries": [{"start": "...", "nutrient": "protein", "value": 42, "unit": "g", "food": "Chicken rice bowl", "source": "Cal AI"}]
+}
+```
+
 ## Install (own iPhone)
 
-No App Store. Personal Apple ID only — not an employer team.
+Signed with the paid personal team `72T6DX5YZU` (FILIP DITRICH): HealthKit, background delivery,
+and the iCloud Documents container `iCloud.me.ditrich.caliper`.
 
 ```bash
 open Caliper.xcodeproj
 ```
 
-Signing & Capabilities → Team = your personal team. Destination = the iPhone. Run. First launch:
-grant Health read for the three types. **Sync now**, then **Share JSON** or copy the file from
-Finder → the phone → Caliper → Documents.
+Signing & Capabilities → Team = FILIP DITRICH. Destination = the iPhone. Run. First launch: grant
+Health read for all seven types. The status line shows iCloud Drive sync; it needs iCloud Drive on
+for Caliper (Settings → Apple ID → iCloud → iCloud Drive).
 
-The free provisioning profile dies every 7 days. Rebuild when the icon greys out. Background
-delivery dies with it. Automatic iCloud Drive write waits on the $99 Developer seat.
+A development build lasts as long as its profile (a year on the paid team). For no-Mac installs,
+archive and ship through TestFlight.
 
 ## Simulator
 

@@ -46,11 +46,13 @@ enum BodyExportStore {
             .appendingPathComponent(fileName)
     }
 
-    static func write(_ export: BodyExport) throws {
+    static func write(_ export: BodyExport) throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         encoder.dateEncodingStrategy = .iso8601
-        try encoder.encode(export).write(to: fileURL, options: .atomic)
+        let data = try encoder.encode(export)
+        try data.write(to: fileURL, options: .atomic)
+        return data
     }
 
     static func read() -> BodyExport? {

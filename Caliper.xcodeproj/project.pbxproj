@@ -11,6 +11,8 @@
 		A11000000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000002 /* ContentView.swift */; };
 		A11000000000000000000003 /* HealthSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000003 /* HealthSync.swift */; };
 		A11000000000000000000004 /* BodyExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000004 /* BodyExport.swift */; };
+		A11000000000000000000007 /* IntakeExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1200000000000000000000A /* IntakeExport.swift */; };
+		A11000000000000000000008 /* CloudMirror.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1200000000000000000000B /* CloudMirror.swift */; };
 		A11000000000000000000006 /* HealthKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A12000000000000000000006 /* HealthKit.framework */; };
 /* End PBXBuildFile section */
 
@@ -19,6 +21,8 @@
 		A12000000000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		A12000000000000000000003 /* HealthSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthSync.swift; sourceTree = "<group>"; };
 		A12000000000000000000004 /* BodyExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyExport.swift; sourceTree = "<group>"; };
+		A1200000000000000000000A /* IntakeExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntakeExport.swift; sourceTree = "<group>"; };
+		A1200000000000000000000B /* CloudMirror.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudMirror.swift; sourceTree = "<group>"; };
 		A12000000000000000000005 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A12000000000000000000006 /* HealthKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = HealthKit.framework; path = System/Library/Frameworks/HealthKit.framework; sourceTree = SDKROOT; };
 		A12000000000000000000007 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -81,6 +85,8 @@
 			isa = PBXGroup;
 			children = (
 				A12000000000000000000004 /* BodyExport.swift */,
+				A1200000000000000000000A /* IntakeExport.swift */,
+				A1200000000000000000000B /* CloudMirror.swift */,
 			);
 			path = Export;
 			sourceTree = "<group>";
@@ -165,6 +171,8 @@
 				A11000000000000000000002 /* ContentView.swift in Sources */,
 				A11000000000000000000003 /* HealthSync.swift in Sources */,
 				A11000000000000000000004 /* BodyExport.swift in Sources */,
+				A11000000000000000000007 /* IntakeExport.swift in Sources */,
+				A11000000000000000000008 /* CloudMirror.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -215,7 +223,7 @@
 				CODE_SIGN_ENTITLEMENTS = Caliper/Caliper.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 283AK7W6LH;
+				DEVELOPMENT_TEAM = 72T6DX5YZU;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Caliper/Info.plist;
@@ -249,7 +257,7 @@
 				CODE_SIGN_ENTITLEMENTS = Caliper/Caliper.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 283AK7W6LH;
+				DEVELOPMENT_TEAM = 72T6DX5YZU;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Caliper/Info.plist;
