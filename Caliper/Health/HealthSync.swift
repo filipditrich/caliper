@@ -34,10 +34,7 @@ final class HealthSync: ObservableObject {
     @Published var massCount = 0
     @Published var fatCount = 0
     @Published var leanCount = 0
-    @Published var today: IntakeExport.Day?
-    @Published var intakeDays = 0
     @Published var exportURL = BodyExportStore.fileURL
-    @Published var intakeURL = IntakeExportStore.fileURL
 
     private let store = HKHealthStore()
     private var didRegisterObservers = false
@@ -47,7 +44,6 @@ final class HealthSync: ObservableObject {
     private var needsAnotherExport = false
 
     private static let lookbackDays = 30
-    private static let prague = TimeZone(identifier: "Europe/Prague")!
 
     private static let bodyTypes: [HKQuantityType] = [
         HKQuantityType(.bodyMass),
@@ -55,37 +51,19 @@ final class HealthSync: ObservableObject {
         HKQuantityType(.leanBodyMass),
     ]
 
-    private struct Nutrient {
-        let type: HKQuantityType
-        let key: String
-        let unit: HKUnit
-        let unitLabel: String
-    }
-
-    private static let nutrients: [Nutrient] = [
-        .init(type: HKQuantityType(.dietaryEnergyConsumed), key: "energy", unit: .kilocalorie(), unitLabel: "kcal"),
-        .init(type: HKQuantityType(.dietaryProtein), key: "protein", unit: .gram(), unitLabel: "g"),
-        .init(type: HKQuantityType(.dietaryCarbohydrates), key: "carbs", unit: .gram(), unitLabel: "g"),
-        .init(type: HKQuantityType(.dietaryFatTotal), key: "fat", unit: .gram(), unitLabel: "g"),
-    ]
-
-    private static var observedTypes: [HKQuantityType] {
-        bodyTypes + nutrients.map(\.type)
-    }
-
     private init() {
         apply(BodyExportStore.read())
-        apply(IntakeExportStore.read())
     }
 
-    /// Foreground entry point: asks for Health access, then observes and exports.
+    /// Foreground entry point: asks for Health access (read body comp, write the food log),
+    /// then observes and exports.
     func start() async {
         guard HKHealthStore.isHealthDataAvailable() else {
             status = .failed("Health data is not available on this device.")
             return
         }
         do {
-            try await store.requestAuthorization(toShare: [], read: Set(Self.observedTypes))
+            try await store.requestAuthorization(toShare: FoodHealthWriter.shareTypes, read: Set(Self.bodyTypes))
         } catch {
             status = .failed(error.localizedDescription)
             return
@@ -108,7 +86,12 @@ final class HealthSync: ObservableObject {
     private func registerObserversIfNeeded() async {
         guard !didRegisterObservers else { return }
         didRegisterObservers = true
-        for type in Self.observedTypes {
+        // Builds up to 2026-12 observed dietary types (Cal AI); the registration outlives the app
+        // version, and Caliper now writes those types itself, so stop being woken by them.
+        for type in FoodHealthWriter.shareTypes {
+            try? await store.disableBackgroundDelivery(for: type)
+        }
+        for type in Self.bodyTypes {
             do {
                 try await store.enableBackgroundDelivery(for: type, frequency: .immediate)
             } catch {
@@ -139,6 +122,8 @@ final class HealthSync: ObservableObject {
             return
         }
         await export()
+        // A background wake is also a chance to push food entries logged on the Mac to Health.
+        await FoodStore.shared.refresh()
         completion()
     }
 
@@ -162,7 +147,7 @@ final class HealthSync: ObservableObject {
         completions.forEach { $0() }
     }
 
-    /// Several observers fire together after one Cal AI meal; coalesce them. A request that
+    /// Several observers fire together after one weigh-in (mass, fat, lean); coalesce them. A request that
     /// arrives mid-export triggers one more pass so the newest sample is never left out.
     private func export() async {
         if let exportTask {
@@ -188,24 +173,17 @@ final class HealthSync: ObservableObject {
         }
         status = .syncing
         do {
-            let start = Self.pragueCalendar.date(
+            let start = Prague.calendar.date(
                 byAdding: .day,
                 value: -Self.lookbackDays,
-                to: Self.pragueCalendar.startOfDay(for: .now)
+                to: Prague.calendar.startOfDay(for: .now)
             ) ?? .now
 
             let body = try await bodyExport(since: start)
             let bodyData = try BodyExportStore.write(body)
             apply(body)
 
-            let intake = try await intakeExport(since: start)
-            let intakeData = try IntakeExportStore.write(intake)
-            apply(intake)
-
-            let mirror = CloudMirror.shared
-            let bodyState = await mirror.write(bodyData, fileName: BodyExportStore.fileName)
-            let intakeState = await mirror.write(intakeData, fileName: IntakeExportStore.fileName)
-            cloud = intakeState == .unavailable ? bodyState : intakeState
+            cloud = await CloudMirror.shared.write(bodyData, fileName: BodyExportStore.fileName)
             status = .watching
         } catch {
             status = .failed(error.localizedDescription)
@@ -237,87 +215,6 @@ final class HealthSync: ObservableObject {
         )
     }
 
-    // MARK: Intake
-
-    private static var pragueCalendar: Calendar {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = prague
-        return calendar
-    }
-
-    private static let dayFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.calendar = pragueCalendar
-        formatter.timeZone = prague
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter
-    }()
-
-    private func intakeExport(since start: Date) async throws -> IntakeExport {
-        var totals: [String: [String: Double]] = [:]  // day -> nutrient key -> value
-        var entries: [IntakeExport.Entry] = []
-        let predicate = HKQuery.predicateForSamples(withStart: start, end: .now, options: .strictStartDate)
-
-        for nutrient in Self.nutrients {
-            for (day, value) in try await dailySums(nutrient.type, unit: nutrient.unit, since: start) {
-                totals[day, default: [:]][nutrient.key] = value
-            }
-            for sample in try await quantitySamples(nutrient.type, predicate: predicate) {
-                entries.append(.init(
-                    start: sample.startDate,
-                    nutrient: nutrient.key,
-                    value: sample.quantity.doubleValue(for: nutrient.unit),
-                    unit: nutrient.unitLabel,
-                    food: sample.metadata?[HKMetadataKeyFoodType] as? String,
-                    source: sample.sourceRevision.source.name
-                ))
-            }
-        }
-
-        let days = totals.keys.sorted(by: >).map { day in
-            let values = totals[day] ?? [:]
-            return IntakeExport.Day(
-                date: day,
-                energyKcal: values["energy"].map(Self.round1),
-                proteinG: values["protein"].map(Self.round1),
-                carbsG: values["carbs"].map(Self.round1),
-                fatG: values["fat"].map(Self.round1)
-            )
-        }
-        entries.sort { $0.start > $1.start }
-
-        return IntakeExport(
-            schemaVersion: 1,
-            exportedAt: .now,
-            source: "caliper",
-            timeZone: Self.prague.identifier,
-            days: days,
-            entries: entries
-        )
-    }
-
-    /// Source-deduplicated daily sums on Prague day boundaries. Days with no samples are absent.
-    private func dailySums(_ type: HKQuantityType, unit: HKUnit, since start: Date) async throws -> [(String, Double)] {
-        let descriptor = HKStatisticsCollectionQueryDescriptor(
-            predicate: .quantitySample(type: type, predicate: HKQuery.predicateForSamples(withStart: start, end: .now)),
-            options: .cumulativeSum,
-            anchorDate: start,
-            intervalComponents: DateComponents(day: 1)
-        )
-        let collection = try await descriptor.result(for: store)
-        var result: [(String, Double)] = []
-        collection.enumerateStatistics(from: start, to: .now) { statistics, _ in
-            guard let sum = statistics.sumQuantity() else { return }
-            result.append((Self.dayFormatter.string(from: statistics.startDate), sum.doubleValue(for: unit)))
-        }
-        return result
-    }
-
-    private static func round1(_ value: Double) -> Double {
-        (value * 10).rounded() / 10
-    }
-
     // MARK: Shared
 
     private func quantitySamples(_ type: HKQuantityType, predicate: NSPredicate) async throws -> [HKQuantitySample] {
@@ -341,13 +238,5 @@ final class HealthSync: ObservableObject {
             ?? payload.samples.bodyFatPercentage.first?.source
             ?? payload.samples.leanBodyMass.first?.source
         exportURL = BodyExportStore.fileURL
-    }
-
-    private func apply(_ payload: IntakeExport?) {
-        guard let payload else { return }
-        let todayKey = Self.dayFormatter.string(from: .now)
-        today = payload.days.first { $0.date == todayKey }
-        intakeDays = payload.days.count
-        intakeURL = IntakeExportStore.fileURL
     }
 }

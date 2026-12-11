@@ -10,8 +10,8 @@
 </p>
 
 This repository is the product home. Discovery is closed. The web assistant is specified and not
-yet implemented. The shipping code today is the iPhone app that reads Apple Health body-composition
-samples.
+yet implemented. The shipping code today is the iPhone app: food logging shared with the Mac coach, and the
+Apple Health body-composition export.
 
 A _caliper_ is the instrument that measures composition. The product keeps that job and expands it:
 WHOOP and Apple Health stay sources, the product owns the plan and performed results, and Strava
@@ -22,27 +22,40 @@ stays a non-AI publication route.
 
 ## What is shipping now
 
-The iOS app reads Apple Health and writes two JSON files into its iCloud Drive folder, which syncs
-to the Mac. Xiaomi Home writes weight, body fat, and lean mass; Cal AI writes logged food. Caliper
-observes those types in the background and re-exports on every new sample. The Mac coach in
-[`../fitness`](../fitness) pulls them with `scripts/caliper-pull.sh`.
+The iOS app has two tabs, both synced through its iCloud Drive folder with the Mac coach in
+[`../fitness`](../fitness).
+
+**Food.** Today's calories and protein against 140–160 g, one-tap habits (creatine, caps, shake),
+and logging of saved meals (portion ×0.25–3), library foods by grams, or typed-in numbers. The
+library of foods, meals and habits is built with the coach on the Mac (`scripts/food.py`); the
+phone reads it. Every entry is one JSON file, so the phone and the Mac never edit the same file.
+Caliper mirrors the last 7 days of entries into Apple Health (energy, protein, carbs, fat).
+
+**Body.** Xiaomi Home writes weight, body fat and lean mass to Apple Health; Caliper observes those
+types in the background and re-exports `caliper-body.json` on every new sample.
 
 ```text
-Xiaomi scale ─► Xiaomi Home ─┐
-                             ├─► Apple Health ─► Caliper observers (iPhone, background)
-Cal AI (food photos) ────────┘                         │
-                                                       ▼
-                         Documents/caliper-body.json, caliper-intake.json
-                                                       │  mirrored
-                                                       ▼
-                  iCloud Drive/Caliper  (~/Library/Mobile Documents/iCloud~me~ditrich~caliper/Documents)
-                                                       │
-                                                       ▼
-                                   fitness/scripts/caliper-pull.sh → fitness/athlete/
+Mac coach (scripts/food.py) ──┐                    ┌── Caliper Food tab (iPhone)
+                              ▼                    ▼
+        iCloud Drive/Caliper/food/  library.json + log/<day>/<entry>.json
+                                         │
+                                         ▼  Caliper: on open, on file change, background refresh,
+                                            and whenever a weigh-in wakes it
+                              Apple Health (dietary samples, sync id per entry + nutrient)
+
+Xiaomi scale ─► Xiaomi Home ─► Apple Health ─► Caliper observers ─► iCloud Drive/Caliper/caliper-body.json
+
+fitness/scripts/caliper-pull.sh → fitness/athlete/caliper-body.json + fitness/athlete/food/ (git snapshot)
 ```
 
-Apple encrypts HealthKit while the phone is locked. The app can wake on a new sample; the
-read/export waits for the next unlock.
+Apple encrypts HealthKit while the phone is locked: body exports and Health writes wait for the
+next unlock. iOS does not wake an app when an iCloud file changes, so an entry logged on the Mac
+reaches Apple Health within seconds while Caliper is open, otherwise at the next background
+refresh (iOS picks the time, usually a few times a day) or weigh-in.
+
+Health writes are reconciled, not appended: each sample carries the sync identifier
+`caliper.food.<day>.<entry id>.<nutrient>`. Changed values replace the old sample, deleted entries
+remove theirs, and days with files still downloading are skipped rather than read as deletions.
 
 ## Phase 1
 
@@ -62,12 +75,10 @@ CLIs, manual ID matching, or Caliper file transfer.
 
 Read [docs/README.md](./docs/README.md) for the document map, then [Phase 1](./docs/phase-1.md).
 
-## What it exports today
+## Data formats
 
-Last 30 days. `schema_version` 1 for both files.
-
-`caliper-body.json`: **Body Mass**, **Body Fat Percentage**, **Lean Body Mass**. Mass in kg. Body
-fat is HealthKit's 0–1 ratio.
+`caliper-body.json` (last 30 days, `schema_version` 1): **Body Mass**, **Body Fat Percentage**,
+**Lean Body Mass**. Mass in kg. Body fat is HealthKit's 0–1 ratio.
 
 ```json
 {
@@ -82,20 +93,28 @@ fat is HealthKit's 0–1 ratio.
 }
 ```
 
-`caliper-intake.json`: **Dietary Energy**, **Protein**, **Carbohydrates**, **Total Fat**. `days` are
-Europe/Prague totals from HealthKit statistics (de-duplicated by Health source priority); a day
-with nothing logged is absent. `entries` are the raw samples, for context only.
+`food/library.json`: foods with values per 100 g and their source, saved meals (food + grams),
+habits with a schedule (`daily`, `weekdays`, `as-needed`).
 
 ```json
 {
   "schema_version": 1,
-  "exported_at": "2026-12-05T18:02:11Z",
-  "source": "caliper",
-  "time_zone": "Europe/Prague",
-  "days": [{"date": "2026-12-05", "energy_kcal": 1840, "protein_g": 132, "carbs_g": 190, "fat_g": 61}],
-  "entries": [{"start": "...", "nutrient": "protein", "value": 42, "unit": "g", "food": "Chicken rice bowl", "source": "Cal AI"}]
+  "foods": {"clear-whey": {"name": "Vilgain Clear Whey Isolate", "per_100g": {"kcal": 352, "protein_g": 85, "carbs_g": 2.9, "fat_g": 0.2}, "serving_g": 25, "source": "label"}},
+  "meals": {"usual-bowl": {"name": "Usual bowl", "items": [{"food": "rice-cooked", "g": 200}]}},
+  "habits": {"whey": {"name": "Whey shake 25 g", "items": [{"food": "clear-whey", "g": 25}], "schedule": "as-needed"}}
 }
 ```
+
+`food/log/2026-12-10/1436-lunch.json`: one entry. Totals are computed from `items` (grams × per
+100 g) plus `adhoc` rows, times `scale`; they are never stored. Basis is `weighed`, `label`,
+`estimated` or `photo`; source is `mac` or `caliper`.
+
+```json
+{"id": "1436-lunch", "date": "2026-12-10", "time": "14:36", "label": "Lunch", "basis": "estimated",
+ "meal": "usual-bowl", "items": [{"food": "rice-cooked", "g": 200}], "scale": 1.5, "source": "caliper"}
+```
+
+The old `caliper-intake.json` (Cal AI food read back from Health) is retired.
 
 ## Install (own iPhone)
 
@@ -106,9 +125,10 @@ and the iCloud Documents container `iCloud.me.ditrich.caliper`.
 open Caliper.xcodeproj
 ```
 
-Signing & Capabilities → Team = FILIP DITRICH. Destination = the iPhone. Run. First launch: grant
-Health read for all seven types. The status line shows iCloud Drive sync; it needs iCloud Drive on
-for Caliper (Settings → Apple ID → iCloud → iCloud Drive).
+Signing & Capabilities → Team = FILIP DITRICH. Destination = the iPhone. Run. First launch: allow
+Health read for weight, body fat and lean mass, and Health write for energy, protein, carbs and fat.
+Both tabs show iCloud Drive and Health status; it needs iCloud Drive on for Caliper (Settings →
+Apple ID → iCloud → iCloud Drive) and Background App Refresh on.
 
 A development build lasts as long as its profile (a year on the paid team). For no-Mac installs,
 archive and ship through TestFlight.

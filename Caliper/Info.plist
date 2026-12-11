@@ -6,8 +6,18 @@
 	<string>Caliper</string>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>me.ditrich.caliper.food-sync</string>
+	</array>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Caliper exports your scale readings and logged food (calories, protein, carbs, fat) so you can use them on your Mac.</string>
+	<string>Caliper exports your scale readings (weight, body fat, lean mass) so you can use them on your Mac.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Caliper writes the food you log (calories, protein, carbs, fat) to Apple Health so other apps see it.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
 	<key>NSUbiquitousContainers</key>
 	<dict>
 		<key>iCloud.me.ditrich.caliper</key>

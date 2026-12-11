@@ -2,19 +2,41 @@ import SwiftUI
 
 struct ContentView: View {
     @ObservedObject var sync: HealthSync
+    @ObservedObject var food: FoodStore
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        TabView {
+            FoodView(store: food)
+                .tabItem { Label("Food", systemImage: "fork.knife") }
+            BodyView(sync: sync)
+                .tabItem { Label("Body", systemImage: "scalemass") }
+        }
+        .task {
+            food.startWatching()
+            await sync.start()
+            await food.refresh()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { food.scheduleRefresh() }
+            if phase == .background { FoodSyncTask.schedule() }
+        }
+    }
+}
+
+struct BodyView: View {
+    @ObservedObject var sync: HealthSync
 
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 28) {
                 metrics
-                intake
                 meta
                 Spacer()
                 actions
             }
             .padding(24)
-            .navigationTitle("Caliper")
-            .task { await sync.start() }
+            .navigationTitle("Body")
         }
     }
 
@@ -23,20 +45,6 @@ struct ContentView: View {
             metric(title: "Weight", value: formatKg(sync.latestMassKg))
             metric(title: "Body fat", value: formatPercent(sync.latestFatRatio))
             metric(title: "Lean", value: formatKg(sync.latestLeanKg))
-        }
-    }
-
-    private var intake: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Today")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            HStack(alignment: .top, spacing: 24) {
-                metric(title: "kcal", value: formatNumber(sync.today?.energyKcal))
-                metric(title: "Protein", value: formatGrams(sync.today?.proteinG))
-                metric(title: "Carbs", value: formatGrams(sync.today?.carbsG))
-                metric(title: "Fat", value: formatGrams(sync.today?.fatG))
-            }
         }
     }
 
@@ -71,7 +79,7 @@ struct ContentView: View {
             .disabled(sync.status == .syncing)
 
             if FileManager.default.fileExists(atPath: sync.exportURL.path) {
-                ShareLink(items: [sync.exportURL, sync.intakeURL].filter { FileManager.default.fileExists(atPath: $0.path) }) {
+                ShareLink(item: sync.exportURL) {
                     Text("Share JSON")
                         .frame(maxWidth: .infinity)
                 }
@@ -91,7 +99,7 @@ struct ContentView: View {
     }
 
     private var exportSummary: String {
-        let counts = "\(sync.massCount) weight · \(sync.fatCount) fat · \(sync.leanCount) lean · \(sync.intakeDays) food days"
+        let counts = "\(sync.massCount) weight · \(sync.fatCount) fat · \(sync.leanCount) lean"
         guard let exportedAt = sync.exportedAt else { return "No export yet · last 30 days" }
         return "\(exportedAt.formatted(date: .abbreviated, time: .shortened)) · \(counts)"
     }
@@ -131,17 +139,8 @@ struct ContentView: View {
         return (ratio * 100).formatted(.number.precision(.fractionLength(1))) + " %"
     }
 
-    private func formatGrams(_ value: Double?) -> String {
-        guard let value else { return "—" }
-        return value.formatted(.number.precision(.fractionLength(0))) + " g"
-    }
-
-    private func formatNumber(_ value: Double?) -> String {
-        guard let value else { return "—" }
-        return value.formatted(.number.precision(.fractionLength(0)))
-    }
 }
 
 #Preview {
-    ContentView(sync: .shared)
+    ContentView(sync: .shared, food: .shared)
 }

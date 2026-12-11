@@ -11,9 +11,14 @@
 		A11000000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000002 /* ContentView.swift */; };
 		A11000000000000000000003 /* HealthSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000003 /* HealthSync.swift */; };
 		A11000000000000000000004 /* BodyExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000004 /* BodyExport.swift */; };
-		A11000000000000000000007 /* IntakeExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1200000000000000000000A /* IntakeExport.swift */; };
 		A11000000000000000000008 /* CloudMirror.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1200000000000000000000B /* CloudMirror.swift */; };
 		A11000000000000000000006 /* HealthKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A12000000000000000000006 /* HealthKit.framework */; };
+		A11000000000000000000009 /* FoodModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1200000000000000000000C /* FoodModels.swift */; };
+		A1100000000000000000000A /* FoodFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1200000000000000000000D /* FoodFiles.swift */; };
+		A1100000000000000000000B /* FoodHealthWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1200000000000000000000E /* FoodHealthWriter.swift */; };
+		A1100000000000000000000C /* FoodStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1200000000000000000000F /* FoodStore.swift */; };
+		A1100000000000000000000D /* FoodView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000010 /* FoodView.swift */; };
+		A1100000000000000000000E /* LogSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000011 /* LogSheet.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -21,13 +26,18 @@
 		A12000000000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		A12000000000000000000003 /* HealthSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthSync.swift; sourceTree = "<group>"; };
 		A12000000000000000000004 /* BodyExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyExport.swift; sourceTree = "<group>"; };
-		A1200000000000000000000A /* IntakeExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntakeExport.swift; sourceTree = "<group>"; };
 		A1200000000000000000000B /* CloudMirror.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudMirror.swift; sourceTree = "<group>"; };
 		A12000000000000000000005 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A12000000000000000000006 /* HealthKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = HealthKit.framework; path = System/Library/Frameworks/HealthKit.framework; sourceTree = SDKROOT; };
 		A12000000000000000000007 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A12000000000000000000008 /* Caliper.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Caliper.entitlements; sourceTree = "<group>"; };
 		A12000000000000000000009 /* Caliper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Caliper.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1200000000000000000000C /* FoodModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodModels.swift; sourceTree = "<group>"; };
+		A1200000000000000000000D /* FoodFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodFiles.swift; sourceTree = "<group>"; };
+		A1200000000000000000000E /* FoodHealthWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodHealthWriter.swift; sourceTree = "<group>"; };
+		A1200000000000000000000F /* FoodStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodStore.swift; sourceTree = "<group>"; };
+		A12000000000000000000010 /* FoodView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodView.swift; sourceTree = "<group>"; };
+		A12000000000000000000011 /* LogSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogSheet.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -56,6 +66,7 @@
 			children = (
 				A12000000000000000000001 /* CaliperApp.swift */,
 				A12000000000000000000002 /* ContentView.swift */,
+				A14000000000000000000007 /* Food */,
 				A14000000000000000000004 /* Health */,
 				A14000000000000000000005 /* Export */,
 				A12000000000000000000005 /* Assets.xcassets */,
@@ -85,7 +96,6 @@
 			isa = PBXGroup;
 			children = (
 				A12000000000000000000004 /* BodyExport.swift */,
-				A1200000000000000000000A /* IntakeExport.swift */,
 				A1200000000000000000000B /* CloudMirror.swift */,
 			);
 			path = Export;
@@ -97,6 +107,19 @@
 				A12000000000000000000006 /* HealthKit.framework */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		A14000000000000000000007 /* Food */ = {
+			isa = PBXGroup;
+			children = (
+				A1200000000000000000000C /* FoodModels.swift */,
+				A1200000000000000000000D /* FoodFiles.swift */,
+				A1200000000000000000000E /* FoodHealthWriter.swift */,
+				A1200000000000000000000F /* FoodStore.swift */,
+				A12000000000000000000010 /* FoodView.swift */,
+				A12000000000000000000011 /* LogSheet.swift */,
+			);
+			path = Food;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -171,8 +194,13 @@
 				A11000000000000000000002 /* ContentView.swift in Sources */,
 				A11000000000000000000003 /* HealthSync.swift in Sources */,
 				A11000000000000000000004 /* BodyExport.swift in Sources */,
-				A11000000000000000000007 /* IntakeExport.swift in Sources */,
 				A11000000000000000000008 /* CloudMirror.swift in Sources */,
+				A11000000000000000000009 /* FoodModels.swift in Sources */,
+				A1100000000000000000000A /* FoodFiles.swift in Sources */,
+				A1100000000000000000000B /* FoodHealthWriter.swift in Sources */,
+				A1100000000000000000000C /* FoodStore.swift in Sources */,
+				A1100000000000000000000D /* FoodView.swift in Sources */,
+				A1100000000000000000000E /* LogSheet.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
